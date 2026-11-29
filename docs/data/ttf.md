@@ -24,8 +24,8 @@ Because `statistics` and `definition` on the whole product turned out to be too 
 same dataset as possible replacements (§5)** and **a selection of the option symbols** (first 3 expiries, delta filter).
 The selection brings the original route back within budget: **≈ $49 for 2024 → today** (§5).
 
-Decision recalled from the call: the Henry Hub vs TTF comparison is done on **2024 → today**; the 2021–22 crisis is covered by
-a **snapshot of a few days** (§6.3), as for Henry Hub.
+Decision (29 Nov 2026): the project uses `TFO` options **from 2021**, so the 2021–22 crisis is in the sample. The
+2024 → today proposals and the crisis snapshot below are superseded.
 
 ---
 
