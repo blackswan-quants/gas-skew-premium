@@ -98,22 +98,30 @@ client = db.Historical()  # key from DATABENTO_API_KEY
 # one cell of the table
 client.metadata.get_cost(
     dataset="GLBX.MDP3",
-    symbols=["LNE.OPT"],          # or "ON.OPT", "NG.FUT"
+    symbols=["LNE.OPT"],  # or "ON.OPT", "NG.FUT"
     stype_in="parent",
-    schema="statistics",          # or definition, trades, tbbo, bbo-1m, mbp-1
+    schema="statistics",  # or definition, trades, tbbo, bbo-1m, mbp-1
     start="2015-01-01",
     end="2026-11-24",
 )
 
 # first 3 expiries: list the instruments, keep the 3 nearest months, quote them
 r = client.symbology.resolve(
-    dataset="GLBX.MDP3", symbols=["LNE.OPT"], stype_in="parent",
-    stype_out="instrument_id", start_date="2026-11-02", end_date="2026-11-07",
+    dataset="GLBX.MDP3",
+    symbols=["LNE.OPT"],
+    stype_in="parent",
+    stype_out="instrument_id",
+    start_date="2026-11-02",
+    end_date="2026-11-07",
 )
 # keys of r["result"] are raw symbols such as "LNEF7 C4500"
 client.metadata.get_cost(
-    dataset="GLBX.MDP3", symbols=front3_symbols, stype_in="raw_symbol",
-    schema="statistics", start="2026-11-02", end="2026-11-07",
+    dataset="GLBX.MDP3",
+    symbols=front3_symbols,
+    stype_in="raw_symbol",
+    schema="statistics",
+    start="2026-11-02",
+    end="2026-11-07",
 )
 ```
 

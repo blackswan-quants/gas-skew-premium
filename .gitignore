@@ -11,7 +11,10 @@ __pycache__/
 .env
 
 # --- market data is never committed (see README "Data")
-data/
+/data/
+*.dbn
+*.dbn.zst
+*.parquet
 
 # --- OS / editors
 .DS_Store

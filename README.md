@@ -17,6 +17,7 @@ Before pushing, run the same checks as CI:
 uv run ruff format .
 uv run ruff check .
 uv run mypy
+uv run pytest
 ```
 
 ## Data

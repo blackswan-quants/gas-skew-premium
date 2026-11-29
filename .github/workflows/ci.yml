@@ -25,3 +25,5 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run ruff check .
       - run: uv run mypy
+      - run: uv run pytest
+        if: hashFiles('tests/**/test_*.py') != ''  # pytest fails when there are no tests yet
