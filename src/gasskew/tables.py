@@ -3,7 +3,7 @@
 Each market has its own tables, so units never mix: USD/MMBtu for Henry Hub, EUR/MWh for TTF.
 `contract` is the first day of the delivery month.
 Times are UTC.
-Volume and open interest are in lots and share one publication time.
+Volume and open interest are in lots; their publication time is the later of the two.
 A series name ends with its unit, such as `us_storage_bcf`.
 
 As-of rule: a price belongs to its trade date; anything else counts only if published before that
