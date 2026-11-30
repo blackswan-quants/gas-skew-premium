@@ -24,7 +24,7 @@ def options() -> pd.DataFrame:
 @pytest.fixture
 def rows() -> pd.DataFrame:
     """Databento rows of an LN option on a Friday and of a TTF option, invented."""
-    ln, ttf = "LNEV6 C3000", "TFO FMV0026_OMCE0000300002092526"
+    ln, ttf = "LNEV6 C3000", "TFO FMV0026_OMCE0000030002092526"
     df = pd.DataFrame(
         [
             (ln, "2026-09-13 18:04", "2026-09-11", 3, 0.152, None, 3),  # final, sent on Sunday
