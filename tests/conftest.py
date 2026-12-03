@@ -23,10 +23,12 @@ def options() -> pd.DataFrame:
 
 @pytest.fixture
 def rows() -> pd.DataFrame:
-    """Databento rows of an LN option on a Friday and of a TTF option, invented."""
+    """Databento rows of an LN option on a Friday, its NG future and of a TTF option, invented."""
     ln, ttf = "LNEV6 C3000", "TFO FMV0026_OMCE0000030002092526"
     df = pd.DataFrame(
         [
+            ("NGV6", "2026-09-11 18:35", "2026-09-11", 3, 3.105, None, 3),
+            ("NGV6-NGX6", "2026-09-11 18:35", "2026-09-11", 3, -0.120, None, 3),  # a spread
             (ln, "2026-09-13 18:04", "2026-09-11", 3, 0.152, None, 3),  # final, sent on Sunday
             (ln, "2026-09-11 19:06", "2026-09-11", 3, 0.150, None, 2),  # preliminary
             (ln, "2026-09-13 17:00", "2026-09-11", 6, None, 50, 0),  # volume
