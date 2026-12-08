@@ -23,8 +23,10 @@ uv run pytest
 ## Data
 
 From [Databento](https://databento.com): Henry Hub via `GLBX.MDP3`, TTF via `NDEX.IMPACT`.
-Never committed: it is licensed and this repo is public. One downloader holds the API key and
-saves files to the team's shared drive; everyone else reads from there.
+Licensed to our Databento team: only its members see the files or anything computed from them.
+One downloader holds the API key and shares the files through a private folder, one per market.
+Results (validation reports, notebooks with outputs, the report) go in the private results repo;
+this repo holds the code, the method and invented test data.
 
 ## Roadmap
 
