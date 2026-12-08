@@ -2,9 +2,47 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from pathlib import Path
+
+import databento as db
 import pandas as pd
 
 SETTLEMENT, VOLUME, OPEN_INTEREST = 3, 6, 9  # Databento's stat_type
+NO_QUANTITY = 2**63 - 1  # what Databento sends in `quantity` for a price
+COLUMNS = ["symbol", "ts_event", "ts_ref", "stat_type", "price", "quantity", "stat_flags"]
+
+
+def read_files(paths: Iterable[Path]) -> pd.DataFrame:
+    """Read downloaded Databento `statistics` files into the rows the loaders take.
+
+    Henry Hub files are large, so read a market a few files at a time and keep only what the
+    loaders return.
+
+    Parameters
+    ----------
+    paths : Iterable[Path]
+        `.dbn.zst` files from `gasskew.databento.download`, such as
+        `sorted(Path("data/raw/databento/ttf").glob("TFO_*.dbn.zst"))`.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per Databento record: `symbol`, `ts_event` and `ts_ref` (UTC), `stat_type`,
+        `price` (USD/MMBtu for Henry Hub, EUR/MWh for TTF), `quantity` (lots, empty when
+        Databento sends none) and `stat_flags`.
+
+    Raises
+    ------
+    ValueError
+        If `paths` is empty.
+    """
+    frames = [db.DBNStore.from_file(path).to_df() for path in paths]
+    if not frames:
+        raise ValueError("no Databento files given")
+    rows = pd.concat(frames, ignore_index=True)[COLUMNS]
+    rows["quantity"] = rows["quantity"].where(rows["quantity"] != NO_QUANTITY).astype(float)
+    return rows
 
 
 def daily_values(rows: pd.DataFrame) -> pd.DataFrame:

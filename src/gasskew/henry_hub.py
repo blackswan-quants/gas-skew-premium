@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from pandas.tseries.holiday import GoodFriday, USMemorialDay, USThanksgivingDay
 
-from gasskew.databento_rows import daily_values
+from gasskew.databento.rows import daily_values
 from gasskew.tables import FUTURES, options_table, to_table
 
 MONTHS = "FGHJKMNQUVXZ"  # CME month codes, January to December

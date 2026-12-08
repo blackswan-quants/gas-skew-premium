@@ -1,10 +1,31 @@
-"""Tests of daily_values."""
+"""Tests of read_files and daily_values."""
 
 from __future__ import annotations
 
-import pandas as pd
+from pathlib import Path
+from unittest.mock import Mock
 
-from gasskew.databento_rows import daily_values
+import databento as db
+import pandas as pd
+import pytest
+
+from gasskew.databento.rows import daily_values, read_files
+
+
+def test_read_files(rows: pd.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Catches Databento's 'no quantity' number read as a huge volume, or a file left out."""
+    quantity = [2**63 - 1 if pd.isna(q) else int(q) for q in rows["quantity"]]
+    record = rows.assign(quantity=pd.Series(quantity, dtype="int64"))
+    record = record.assign(instrument_id=1).set_index(rows["ts_event"].rename("ts_recv"))
+    store = Mock()
+    store.to_df.return_value = record
+    monkeypatch.setattr(db.DBNStore, "from_file", Mock(return_value=store))
+    read = read_files([Path("a.dbn.zst"), Path("b.dbn.zst")])
+    assert list(read) == list(rows)
+    assert len(read) == 2 * len(rows)
+    assert read["quantity"].max() == 1200
+    with pytest.raises(ValueError, match="no Databento files"):
+        read_files([])
 
 
 def test_henry_hub(rows: pd.DataFrame) -> None:
