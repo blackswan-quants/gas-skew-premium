@@ -52,8 +52,10 @@ Every headline result is reported with and without the 2021–22 crisis
    to do and when it is done; ask questions in the issue.
 2. **Branch**: in your clone, branch from an up-to-date `main`, named after the issue:
    `git switch main && git pull && git switch -c feat/12-hh-settlements`.
-3. **Push**: commit following [CONTRIBUTING.md](CONTRIBUTING.md), then push the branch to this
-   repo: `git push -u origin feat/12-hh-settlements`.
-4. **Pull request**: open it against `main`, fill in the template and write `Closes #12`, so
+3. **Code**: read [CONTRIBUTING.md](CONTRIBUTING.md) before you start; its "Code" section
+   applies to every line, whatever tool helps you write it.
+4. **Push**: commit following CONTRIBUTING.md, then push the branch to this repo:
+   `git push -u origin feat/12-hh-settlements`.
+5. **Pull request**: open it against `main`, fill in the template and write `Closes #12`, so
    merging closes the issue. CI must pass.
-5. **Review session**: walk the lead through every line; the lead approves and squash-merges.
+6. **Review session**: walk the lead through every line; the lead approves and squash-merges.
