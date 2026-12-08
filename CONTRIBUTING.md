@@ -53,8 +53,23 @@ belong in notebooks). Synthetic data only, offline and fast.
 
 ## Code
 
-- NumPy docstrings on public functions. Comments say why, not what.
+- Every public function has a NumPy docstring. The first line is one sentence that starts
+  with a verb and says what goes in and what comes out, clear without the issue ("Read the
+  delivery month, right, strike and expiry from a monthly TFO option symbol."). Then
+  `Parameters`, `Returns` and, if it raises, `Raises`, with units. Steps, if they help, go
+  below in words, not code. Private helpers (`_name`) need only the first line. Comments
+  say why, not what. Commenting should support human understanding of the codebase.
 - State units: USD/MMBtu for Henry Hub, EUR/MWh for TTF, vol as a decimal, time in years.
-- Full type hints. No `print` (use logging). Raise named exceptions, never bare `Exception`.
-- Explicit code over abstractions. `assert` financial invariants. Every pricing function
-  takes `as_of: date` and never uses later data.
+- When input is wrong or incomplete, say what and where:
+  - raise `ValueError` (or another built-in exception that fits, not a new class) when the
+    result would be wrong or shorter than it looks: input we should read but can't (list
+    every bad symbol, not the first), missing days, a date outside what the code handles;
+  - log a warning naming the symbols, dates or areas when the code knowingly leaves a gap
+    and carries on;
+  - say nothing about what is expected (spreads in a feed, "no data" days): a comment is
+    enough. Use `logging`, never `print`; never log prices, rows or keys.
+- Full type hints. Never raise bare `Exception`. `assert` only invariants of our own logic,
+  with a message naming the contract or date; outside input is checked with a raised
+  exception, since `python -O` removes asserts.
+- Explicit code over abstractions. Every pricing function takes `as_of: date` and never
+  uses later data.
