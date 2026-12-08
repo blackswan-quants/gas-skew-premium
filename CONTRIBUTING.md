@@ -11,8 +11,10 @@
   squash-merged.
 - Add dependencies with `uv add`; each one is justified in the PR.
 - Never commit data, `.env` or keys, generated files, or commented-out code.
-- Notebooks and PRs show only aggregated results (statistics, figures), never rows of
-  vendor data: the data is licensed and this repo is public.
+- Nothing computed from Databento data goes in this repo, a PR or an issue: no numbers,
+  tables, figures or notebook outputs, aggregated or not. Databento counts all of it as
+  derived data, and this repo is public. Results go in the private results repo
+  (`altorazzi/gas-skew-premium-results`), open only to members of our Databento team.
 
 ## PR descriptions
 
@@ -22,7 +24,9 @@ explain the change in person.
 - **Title**: what changes, as `type(scope): summary`; it becomes the commit on `main`.
 - **What and why**: one to three sentences: the change, then the reason. End with `Closes #12`.
 - **How it was checked**: concrete evidence: what you ran or compared, which bug each new
-  test catches, numbers before and after. "Tests pass" alone says nothing.
+  test catches, numbers before and after. "Tests pass" alone says nothing. For checks on
+  real data, say what you checked and link the report in the results repo: the numbers
+  stay there.
 - **Defense**: one short row per added function, test, dependency or config line.
 - Say what you are unsure about. Leave out file lists, restated diffs, filler ("this PR
   aims to", "comprehensive", "robust", "seamless") and emoji.
