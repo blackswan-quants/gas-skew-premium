@@ -19,16 +19,17 @@ def test_valid_options_pass(options: pd.DataFrame) -> None:
         ("strike", 32.0, "duplicate"),  # preliminary and final settlement both kept
         ("right", "Call", "right"),
         ("settle", None, "settle"),
-        ("trade_date", pd.Timestamp("2026-09-28"), "after expiry"),
+        ("trade_date", pd.Timestamp("2026-09-28"), "on or before expiry"),
         ("contract", pd.Timestamp("2026-09-01"), "delivery"),  # month decoded one too early
-        ("expiry", pd.Timestamp("2026-09-24"), "two expiries"),  # TFO June 2022 has two
+        ("expiry", pd.Timestamp("2026-09-24"), "one expiry"),  # TFO June 2022 has two
     ],
 )
 def test_impossible_option(options: pd.DataFrame, column: str, value: object, message: str) -> None:
-    """Catches symbols decoded wrongly and settlements chosen wrongly."""
+    """Catches symbols decoded wrongly and settlements chosen wrongly, and not saying where."""
     options.loc[0, column] = value
-    with pytest.raises(AssertionError, match=message):
+    with pytest.raises(ValueError, match=message) as error:
         options_table(options)
+    assert f"{options.loc[0, 'contract']:%Y-%m-%d}" in str(error.value)
 
 
 def test_first_print_and_revision_are_both_kept() -> None:
