@@ -6,7 +6,7 @@ import re
 
 import pandas as pd
 
-from gasskew.databento_rows import VOLUME, daily_values
+from gasskew.databento.rows import VOLUME, daily_values
 from gasskew.tables import options_table
 
 MONTHS = "FGHJKMNQUVXZ"  # delivery month letters, January to December

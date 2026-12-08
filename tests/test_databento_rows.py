@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from gasskew.databento_rows import daily_values
+from gasskew.databento.rows import daily_values
 
 
 def test_henry_hub(rows: pd.DataFrame) -> None:
