@@ -53,6 +53,14 @@ def test_loaders_keep_only_their_symbols(rows: pd.DataFrame) -> None:
     assert ng.to_dict("records") == [{"contract": october, "settle": 3.105}]
 
 
+def test_theoretical_settlements_flagged(rows: pd.DataFrame) -> None:
+    """Catches the flag read the wrong way round, or a theoretical settlement dropped."""
+    final = rows[(rows["symbol"] == "LNEV6 C3000") & (rows["stat_flags"] == 3)]  # actual
+    theoretical = final.assign(symbol="LNEV6 C9000", stat_flags=1)
+    table = load_ln(pd.concat([rows, theoretical], ignore_index=True))
+    assert table.set_index("strike")["settle_theoretical"].to_dict() == {3.0: False, 9.0: True}
+
+
 def _with_settlements(rows: pd.DataFrame, symbols: list[str], trade_date: str) -> pd.DataFrame:
     """Add a settlement row for each symbol on the trade date to the sample rows."""
     day = pd.Timestamp(trade_date, tz="UTC")

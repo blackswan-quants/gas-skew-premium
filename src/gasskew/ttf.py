@@ -73,4 +73,7 @@ def load_tfo(rows: pd.DataFrame) -> pd.DataFrame:
 
     # June 2022 symbols carry two expiries: use the most common one in each contract.
     table["expiry"] = table.groupby("contract")["expiry"].transform(lambda e: e.mode().iloc[0])
+
+    # ICE doesn't say which settlements are theoretical.
+    table["settle_theoretical"] = pd.NA
     return options_table(table)

@@ -47,3 +47,10 @@ def test_june_2022_two_expiries() -> None:
     rows["ts_ref"] = pd.Timestamp("2022-05-20", tz="UTC")
     rows["stat_flags"] = 1
     assert (load_tfo(rows)["expiry"] == pd.Timestamp("2022-05-27")).all()
+
+
+def test_settle_theoretical_empty(rows: pd.DataFrame) -> None:
+    """Catches a TTF settlement marked actual or theoretical, or dropped: ICE doesn't say which."""
+    table = load_tfo(rows[rows["symbol"] == TTF])
+    assert len(table) == 1
+    assert table["settle_theoretical"].isna().all()
