@@ -62,12 +62,6 @@ def load_tfo(rows: pd.DataFrame) -> pd.DataFrame:
     rows.loc[undated, "ts_ref"] = amsterdam_day.dt.tz_localize(None).dt.tz_localize("UTC")
 
     table = daily_values(rows)
-
-    # Open interest is sent only when it isn't zero, so missing means 0,
-    # except on the last day, where it hasn't been sent yet.
-    before_last = table["trade_date"] < table["trade_date"].max()
-    table.loc[before_last, "open_interest"] = table.loc[before_last, "open_interest"].fillna(0)
-
     parsed = pd.DataFrame([parse_tfo_symbol(s) for s in table["symbol"]], index=table.index)
     table[["contract", "right", "strike", "expiry"]] = parsed
 

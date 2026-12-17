@@ -35,6 +35,19 @@ def test_volume_and_open_interest(rows: pd.DataFrame) -> None:
     assert line["volume_oi_published_at"] == pd.Timestamp("2026-09-09 11:20", tz="UTC")
 
 
+def test_open_interest_left_empty(rows: pd.DataFrame) -> None:
+    """Catches missing open interest filled with 0, when empty can also mean unpublished or lost."""
+    next_day = pd.DataFrame(
+        [(TTF, "2026-09-09 17:43", "2026-09-09 12:00", 3, 1.90, None, 1)],  # settlement
+        columns=rows.columns,
+    )
+    for column in ("ts_event", "ts_ref"):
+        next_day[column] = pd.to_datetime(next_day[column], utc=True)
+    table = load_tfo(pd.concat([rows[rows["symbol"] == TTF], next_day], ignore_index=True))
+    assert len(table) == 2
+    assert table["open_interest"].isna().all()
+
+
 def test_june_2022_expiry() -> None:
     """Catches June 2022 given the 26 May its symbols carry, or the fix reaching other contracts."""
     symbols = [
