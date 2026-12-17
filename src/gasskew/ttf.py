@@ -71,6 +71,8 @@ def load_tfo(rows: pd.DataFrame) -> pd.DataFrame:
     parsed = pd.DataFrame([parse_tfo_symbol(s) for s in table["symbol"]], index=table.index)
     table[["contract", "right", "strike", "expiry"]] = parsed
 
-    # June 2022 symbols carry two expiries: use the most common one in each contract.
-    table["expiry"] = table.groupby("contract")["expiry"].transform(lambda e: e.mode().iloc[0])
+    # Some June 2022 symbols carry 26 May, the expiry before the Jubilee moved the
+    # late-May bank holiday to 2 June; the options expired on 27 May.
+    june_2022 = table["contract"] == pd.Timestamp("2022-06-01")  # contract = first delivery day
+    table.loc[june_2022, "expiry"] = pd.Timestamp("2022-05-27")
     return options_table(table)
