@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pandas as pd
 import pytest
 
 from gasskew.henry_hub import ln_expiry, load_ln, load_ng, parse_ln_symbol
+
+Loader = Callable[[pd.DataFrame], pd.DataFrame]
 
 
 @pytest.mark.parametrize(
@@ -47,3 +51,33 @@ def test_loaders_keep_only_their_symbols(rows: pd.DataFrame) -> None:
     ]
     ng = load_ng(rows)[["contract", "settle"]]
     assert ng.to_dict("records") == [{"contract": october, "settle": 3.105}]
+
+
+def _with_settlements(rows: pd.DataFrame, symbols: list[str], trade_date: str) -> pd.DataFrame:
+    """Add a settlement row for each symbol on the trade date to the sample rows."""
+    day = pd.Timestamp(trade_date, tz="UTC")
+    extra = [rows.iloc[[0]].assign(symbol=symbol, ts_ref=day) for symbol in symbols]
+    return pd.concat([rows, *extra], ignore_index=True)
+
+
+@pytest.mark.parametrize(
+    ("loader", "symbols"),
+    [
+        (load_ln, ["LNEV2026 C3000", "LNEV6 C30.5"]),  # four-digit year, strike with a dot
+        (load_ng, ["NGV2026", "NGV6 C3000"]),  # four-digit year, an option
+    ],
+)
+def test_unknown_formats_raise(rows: pd.DataFrame, loader: Loader, symbols: list[str]) -> None:
+    """Catches a symbol we can't read skipped in silence, or only the first one named."""
+    with pytest.raises(ValueError, match="unknown") as error:
+        loader(_with_settlements(rows, symbols, "2026-09-11"))
+    assert all(symbol in str(error.value) for symbol in symbols)
+
+
+@pytest.mark.parametrize(("loader", "symbol"), [(load_ln, "LNEF6 C3000"), (load_ng, "NGF6")])
+def test_delivered_contract_raises(rows: pd.DataFrame, loader: Loader, symbol: str) -> None:
+    """Catches a contract read in the wrong decade: F6 on 2 Feb 2026 would be January 2026."""
+    with pytest.raises(ValueError, match="delivery") as error:
+        loader(_with_settlements(rows, [symbol], "2026-02-02"))
+    assert symbol in str(error.value)
+    assert "2026-02-02" in str(error.value)
