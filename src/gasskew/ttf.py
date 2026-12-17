@@ -15,22 +15,25 @@ SYMBOL = re.compile(r"TFO FM([FGHJKMNQUVXZ])00(\d{2})_OM([CP])E(\d{9})(\d)(\d{6}
 
 
 def parse_tfo_symbol(symbol: str) -> tuple[pd.Timestamp, str, float, pd.Timestamp]:
-    """Contract month, right (C or P), strike and expiry.
+    """Read the delivery month, right, strike and expiry from a monthly TFO option symbol.
 
     Parameters
     ----------
     symbol : str
-        Databento raw symbol of a monthly TFO option, e.g. ``TFO FMZ0026_OMCE0000090002112626``.
+        Databento raw symbol of a monthly TFO option, such as
+        `TFO FMZ0026_OMCE0000090002112626`: December 2026, call, strike 90 EUR/MWh, expiry
+        26 Nov 2026.
 
     Returns
     -------
     tuple of (pd.Timestamp, str, float, pd.Timestamp)
-        First day of the delivery month, ``"C"`` or ``"P"``, strike in EUR/MWh, expiry date.
+        First day of the delivery month, `"C"` or `"P"`, strike in EUR/MWh and the expiry date
+        the symbol carries.
 
     Raises
     ------
     ValueError
-        If the symbol is not a monthly TFO option.
+        If the symbol is not a monthly TFO option, naming it.
     """
     match = SYMBOL.fullmatch(symbol)
     if match is None:
@@ -42,17 +45,29 @@ def parse_tfo_symbol(symbol: str) -> tuple[pd.Timestamp, str, float, pd.Timestam
 
 
 def load_tfo(rows: pd.DataFrame) -> pd.DataFrame:
-    """daily_values(rows), add contract, right, strike, expiry, then options_table.
+    """Build the OPTIONS table from Databento statistics rows of monthly TFO options.
+
+    Volume rows carry no trade date, so each takes the Amsterdam day it was sent. The rows then
+    become one line per option and trade date, keeping the last settlement, volume and open
+    interest sent. Each symbol gives the delivery month, right, strike and expiry, and June 2022
+    gets its real expiry of 27 May. Open interest is kept as sent.
 
     Parameters
     ----------
     rows : pd.DataFrame
-        Databento `statistics` rows of TFO options.
+        Databento `statistics` rows of monthly TFO options, as `gasskew.databento.rows.read_files`
+        returns them: prices in EUR/MWh, quantities in lots, times in UTC.
 
     Returns
     -------
     pd.DataFrame
-        One line per option and trade date, with the OPTIONS columns of `gasskew.tables`.
+        The OPTIONS table of `gasskew.tables`, one line per option and trade date: strike and
+        settle in EUR/MWh, volume and open interest in lots, empty when not sent.
+
+    Raises
+    ------
+    ValueError
+        If a symbol is not a monthly TFO option, or a row breaks a rule of `options_table`.
     """
     rows = rows.copy()
 
@@ -62,15 +77,11 @@ def load_tfo(rows: pd.DataFrame) -> pd.DataFrame:
     rows.loc[undated, "ts_ref"] = amsterdam_day.dt.tz_localize(None).dt.tz_localize("UTC")
 
     table = daily_values(rows)
-
-    # Open interest is sent only when it isn't zero, so missing means 0,
-    # except on the last day, where it hasn't been sent yet.
-    before_last = table["trade_date"] < table["trade_date"].max()
-    table.loc[before_last, "open_interest"] = table.loc[before_last, "open_interest"].fillna(0)
-
     parsed = pd.DataFrame([parse_tfo_symbol(s) for s in table["symbol"]], index=table.index)
     table[["contract", "right", "strike", "expiry"]] = parsed
 
-    # June 2022 symbols carry two expiries: use the most common one in each contract.
-    table["expiry"] = table.groupby("contract")["expiry"].transform(lambda e: e.mode().iloc[0])
+    # Some June 2022 symbols carry 26 May, the expiry before the Jubilee moved the
+    # late-May bank holiday to 2 June; the options expired on 27 May.
+    june_2022 = table["contract"] == pd.Timestamp("2022-06-01")  # contract = first delivery day
+    table.loc[june_2022, "expiry"] = pd.Timestamp("2022-05-27")
     return options_table(table)
