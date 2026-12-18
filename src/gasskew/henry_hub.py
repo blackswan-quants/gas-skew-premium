@@ -113,8 +113,8 @@ def load_ln(rows: pd.DataFrame) -> pd.DataFrame:
 
     Keeps the rows of LN option symbols and skips spreads and other markets. Puts each
     option's numbers of a day on one line, reads delivery month, right and strike from the
-    symbol and adds the expiry. Theoretical settlements (`settle_flags` without value 2) are
-    kept, like the others.
+    symbol and adds the expiry. Theoretical settlements are kept and marked in
+    `settle_theoretical`.
 
     Parameters
     ----------
@@ -140,6 +140,8 @@ def load_ln(rows: pd.DataFrame) -> pd.DataFrame:
     if not unknown.empty:
         raise ValueError(f"unknown LN symbol format: {sorted(set(unknown))}")
     df = daily_values(rows[symbols.str.fullmatch(LN_OPTION)])
+    # CME computed the price itself, with no trade behind it, when bit 1 (value 2) is not set.
+    df["settle_theoretical"] = (df["settle_flags"] & 2) == 0
     parsed = [
         parse_ln_symbol(s, day) for s, day in zip(df["symbol"], df["trade_date"], strict=True)
     ]

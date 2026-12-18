@@ -24,6 +24,7 @@ OPTIONS = {
     "strike": "float",
     "settle": "float",
     "settle_published_at": TIME,
+    "settle_theoretical": "boolean",  # computed by the exchange, not traded; empty for TTF
     "volume": "float",
     "open_interest": "float",
     "volume_oi_published_at": TIME,

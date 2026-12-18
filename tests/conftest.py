@@ -15,6 +15,7 @@ def options() -> pd.DataFrame:
     df["contract"] = pd.Timestamp("2026-10-01")
     df["expiry"] = pd.Timestamp("2026-09-25")
     df["settle_published_at"] = pd.Timestamp("2026-09-08 17:40", tz="UTC")
+    df["settle_theoretical"] = False
     df["volume"] = 10.0
     df["open_interest"] = 100.0
     df["volume_oi_published_at"] = pd.Timestamp("2026-09-08 21:05", tz="UTC")
