@@ -57,6 +57,11 @@ Settlement windows:
 - **EU targets:** [Reg. 2022/1032](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32022R1032) set Member State targets of 80% by 1 Nov 2022 and 90% by 1 Nov from 2023, with exceptions. [Reg. 2025/1733](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:32025R1733) allows 90% at any time from 1 Oct to 1 Dec, adds deviations, and extends Arts 6a–6d of Reg. 2017/1938 until 31 Dec 2027. This gives three regimes: before 1 Jul 2022, 1 Jul 2022 to 10 Sep 2025, and from 11 Sep 2025.
 - **Cost:** free.
 
+### Findings in the loaded series
+
+- **Break on gas day 6 Apr 2016.** Many new operators start reporting that day. German storage goes up by about 18 TWh in one day while the reported injection is almost zero: these are sites that were not counted before. `full_pct` barely moves, because gas and capacity go up together. So TWh levels before and after 6 Apr 2016 are not comparable, while `full_pct` is much less affected: use `full_pct`, or start TWh analyses on 6 Apr 2016. The loader loads the data as they are. Before April 2016 the same problem is bigger: fewer operators report, so capacity and gas in storage both grow as operators join.
+- **Capacity correction.** The 75 TWh first quoted for Germany (PR #5) was the German capacity in 2011, not in 2016; in 2016 Germany already starts from about 210 TWh.
+
 ## US short rate
 
 - **What:** 3-month Treasury bill, secondary market, discount basis. [H.15](https://www.federalreserve.gov/releases/h15/)
