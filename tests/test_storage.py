@@ -112,3 +112,60 @@ def test_nan_and_infinite_values_raise() -> None:
         ValueError, match="eu 2026-09-08 gasInStorage 'NaN'\neu 2026-09-09 full 'inf'"
     ):
         storage.load_agsi(records)
+
+
+def week(period: str, value: str = "3000") -> dict[str, str]:
+    """One EIA API record with only the fields we read."""
+    return {"period": period, "value": value}
+
+
+def eia_published_at(*periods: str) -> pd.Series:
+    """Publication times in UTC of invented weeks, by week-ending Friday."""
+    table = storage.load_eia([week(p) for p in periods])
+    return table.set_index("ref_date")["published_at"]
+
+
+def test_eia_thursday_1030_new_york_in_winter_and_summer() -> None:
+    """Catches a fixed UTC offset, or a week dated on its own Friday (look-ahead)."""
+    winter = eia_published_at("2026-01-09")
+    summer = eia_published_at("2026-07-10")
+    assert winter[pd.Timestamp("2026-01-09")] == pd.Timestamp("2026-01-15 15:30", tz="UTC")
+    assert summer[pd.Timestamp("2026-07-10")] == pd.Timestamp("2026-07-16 14:30", tz="UTC")
+
+
+def test_eia_thanksgiving_week_goes_to_friday() -> None:
+    """Catches a holiday Thursday kept, which would date the value before EIA published it."""
+    published = eia_published_at("2026-11-20")
+    assert published[pd.Timestamp("2026-11-20")] == pd.Timestamp("2026-11-27 15:30", tz="UTC")
+
+
+def test_eia_november_2015_exception() -> None:
+    """Catches the 16 Nov 2015 15:00 release replaced by the Thursday rule (three days early)."""
+    published = eia_published_at("2015-10-30", "2015-11-06", "2015-11-13")
+    assert published[pd.Timestamp("2015-11-06")] == pd.Timestamp("2015-11-16 20:00", tz="UTC")
+    assert published[pd.Timestamp("2015-11-13")] == pd.Timestamp("2015-11-19 15:30", tz="UTC")
+
+
+def test_eia_missing_week_raises_naming_it() -> None:
+    """Catches a missing week passed on in silence."""
+    with pytest.raises(ValueError, match=r"EIA weeks missing: 2026-01-16, 2026-01-23$"):
+        storage.load_eia([week("2026-01-09"), week("2026-01-30")])
+
+
+def test_eia_value_not_a_number_raises_naming_the_week() -> None:
+    """Catches an empty or text value, every one listed and not only the first."""
+    records = [week("2026-01-09", ""), week("2026-01-16"), week("2026-01-23", "NA")]
+    with pytest.raises(ValueError, match=r"2026-01-09 '', 2026-01-23 'NA'$"):
+        storage.load_eia(records)
+
+
+def test_eia_short_answer_raises(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Catches an answer cut short taken as the whole history."""
+    answer = {"response": {"total": "3", "data": [week("2026-01-09"), week("2026-01-16")]}}
+
+    def fake_urlopen(url: str, timeout: int) -> io.BytesIO:
+        return io.BytesIO(json.dumps(answer).encode())
+
+    monkeypatch.setattr(storage, "urlopen", fake_urlopen)
+    with pytest.raises(ValueError, match="EIA sent 2 of 3 weeks"):
+        storage.fetch_eia("key", date(2026, 1, 1), date(2026, 1, 31))
